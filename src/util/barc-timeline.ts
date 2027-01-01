@@ -1,6 +1,6 @@
 import { MultiDirectedGraph } from 'graphology';
 import { nanoid } from 'nanoid';
-import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, Id, LineId, NodeAttributes } from '../constants/constants';
 import { LineDefinition } from '../constants/line-definitions';
 import { MiscNodeType } from '../constants/nodes';
 import {
@@ -11,7 +11,7 @@ import {
     TimelineDocument,
 } from '../constants/timeline';
 import { createTimelineOverlayModule } from '../constants/timeline-overlays';
-import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
+import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import type { TimelineProjectRevision } from '../timeline/timeline-project';
 import { createVideoTimelinePlayback } from './video-export/video-export-timeline';
 import {
@@ -23,6 +23,7 @@ import {
 } from './archive-conversion';
 import {
     BarcHistorySegment,
+    BarcLine,
     BarcSave,
     BarcState,
     latestHistoryLine,
@@ -339,7 +340,9 @@ const prepareBarcGraph = (
 ): PreparedBarc => {
     const parsed = JSON.parse(source);
     const raw = normalizeBarc(parsed, report);
-    raw.lines = normalizeAarcLines(raw.lines);
+    raw.lines = normalizeAarcLines(
+        raw.lines as unknown as Parameters<typeof normalizeAarcLines>[0]
+    ) as unknown as BarcLine[];
     const asOf = options.asOf ?? maxEventTime(raw);
     // Base appearance uses the asOf final name/colour (doc §6.1); historical colours become keyframes.
     for (const line of raw.lines) {
@@ -371,13 +374,22 @@ const prepareBarcGraph = (
     // BARC stores text sizes in config.textTagPlain and omits per-tag textOp.
     // Passing tags without textOp makes the AARC importer use its own default
     // size of 10, inflating every BARC text node tenfold.
-    const plainFontSize = raw.config?.textTagPlain?.fontSize ?? 1;
-    const subFontSize = raw.config?.textTagPlain?.subFontSize ?? 1;
-    const textTags = (raw.textTags ?? []).map(tag => ({
-        ...tag,
-        textOp: { ...tag.textOp, size: tag.textOp?.size ?? plainFontSize, color: tag.textOp?.color ?? '#000000' },
-        textSOp: { ...tag.textSOp, size: tag.textSOp?.size ?? subFontSize, color: tag.textSOp?.color ?? '#000000' },
-    }));
+    const textTagPlain = raw.config?.textTagPlain as { fontSize?: number; subFontSize?: number } | undefined;
+    const plainFontSize = textTagPlain?.fontSize ?? 1;
+    const subFontSize = textTagPlain?.subFontSize ?? 1;
+    type BarcTextTag = {
+        textOp?: { size?: number; color?: string; [key: string]: unknown };
+        textSOp?: { size?: number; color?: string; [key: string]: unknown };
+        [key: string]: unknown;
+    };
+    const textTags = (raw.textTags ?? []).map(tag => {
+        const { textOp, textSOp } = tag as BarcTextTag;
+        return {
+            ...tag,
+            textOp: { ...textOp, size: textOp?.size ?? plainFontSize, color: textOp?.color ?? '#000000' },
+            textSOp: { ...textSOp, size: textSOp?.size ?? subFontSize, color: textSOp?.color ?? '#000000' },
+        };
+    });
     const kernel = runAarcConversion(
         { ...raw, textTags } as unknown as AarcSave,
         graph,
@@ -695,7 +707,7 @@ const emitEnters = (
                 type: 'enter',
                 refKind: element.kind,
                 refId: element.id,
-                appearance: { attrs: snapshotFromGraph(context.graph, element.id).attrs },
+                appearance: { attrs: snapshotFromGraph(context.graph, element.id as Id).attrs },
                 order: section.order,
                 summary,
             });
@@ -744,7 +756,7 @@ const emitStateEvents = (
                     type: 'keyframe',
                     refKind: element.kind,
                     refId: element.id,
-                    appearance: { attrs: snapshotFromGraph(context.graph, element.id).attrs },
+                    appearance: { attrs: snapshotFromGraph(context.graph, element.id as Id).attrs },
                     order: section.order,
                     summary: point.summary,
                 });
@@ -1124,7 +1136,7 @@ export const convertBarcToRmc = async (
                         type: 'keyframe',
                         refKind: 'edge',
                         refId: element.id,
-                        appearance: recolorSnapshot(snapshotFromGraph(graph, element.id), event.color),
+                        appearance: recolorSnapshot(snapshotFromGraph(graph, element.id as Id), event.color),
                         order: section.order,
                         summary: `${section.lineName} 更名/改色`,
                     });
@@ -1145,7 +1157,7 @@ export const convertBarcToRmc = async (
             type: 'keyframe',
             refKind: 'node',
             refId: nodeId,
-            appearance: { attrs: snapshotFromGraph(graph, nodeId).attrs },
+            appearance: { attrs: snapshotFromGraph(graph, nodeId as Id).attrs },
             order: Number.MAX_SAFE_INTEGER,
         });
     }
@@ -1224,7 +1236,7 @@ export const convertBarcToRmc = async (
         const [source, target] = graph.extremities(id);
         const from = graph.getNodeAttributes(source);
         const to = graph.getNodeAttributes(target);
-        edgeLengths.set(id, Math.hypot(to.x - from.x, to.y - from.y));
+        edgeLengths.set(id as LineId, Math.hypot(to.x - from.x, to.y - from.y));
     }
     const playback = createVideoTimelinePlayback(
         graph,
@@ -1257,7 +1269,7 @@ export const convertBarcToRmc = async (
             createTimelineOverlayModule('line-identity', 'top-left'),
             createTimelineOverlayModule('line-length', 'top-left'),
         ],
-        fixedResources: [...fixedIds],
+        fixedResources: [...fixedIds] as Id[],
     };
 
     // Assets: textTagIcons (§6.6 collectAssets)
@@ -1273,7 +1285,7 @@ export const convertBarcToRmc = async (
         rmpVersion: 83,
         graph: graph.export(),
         mapEnabled: false,
-        mapStyle: normalizeMapStyle(DEFAULT_MAP_STYLE),
+        mapStyle: structuredClone(DEFAULT_MAP_STYLE),
         ...viewport,
         timeline,
     };

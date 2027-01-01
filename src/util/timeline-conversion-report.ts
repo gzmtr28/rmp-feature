@@ -59,6 +59,8 @@ export interface ArchiveElementEvent {
     order: number;
     /** Position of the element inside its line section (geometry order). */
     sequence?: number;
+    /** Human-readable summary of the archive action that produced this event. */
+    summary?: string;
 }
 
 const PHASE_RANK: Record<ArchiveEventPhase, number> = {

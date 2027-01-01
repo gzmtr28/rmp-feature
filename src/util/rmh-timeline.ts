@@ -1,6 +1,6 @@
 import { MultiDirectedGraph } from 'graphology';
 import { SerializedGraph } from 'graphology-types';
-import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, Id, LineId, NodeAttributes } from '../constants/constants';
 import {
     createEmptyTimelineDocument,
     isElementEntry,
@@ -12,7 +12,7 @@ import {
 } from '../constants/timeline';
 import { getTimelineOverlayModules } from '../constants/timeline-overlays';
 import type { TimelineProjectRevision } from '../timeline/timeline-project';
-import { normalizeMapStyle, DEFAULT_MAP_STYLE } from '../map/map-style';
+import { DEFAULT_MAP_STYLE, MapStyle } from '../map/map-style';
 import {
     ArchiveElementEvent,
     ConversionReport,
@@ -57,6 +57,8 @@ interface RmhTimelineDiff {
 
 interface RmhActionRow {
     actionType: 'open' | 'close' | 'overview' | 'wait' | 'focus';
+    date?: string;
+    remark?: string;
     actionLineId?: string;
     actionDuration?: number;
     nodeAnimationDuration?: number;
@@ -82,6 +84,7 @@ interface RmhLineElement {
 }
 
 interface RmhTimelineLine {
+    id?: string;
     groupId?: number;
     text?: string;
     elements?: RmhLineElement[];
@@ -103,7 +106,7 @@ interface RmhSave {
     version: number;
     graph: SerializedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
     mapEnabled?: boolean;
-    mapStyle?: unknown;
+    mapStyle?: MapStyle;
     svgViewBoxZoom?: number;
     svgViewBoxMin?: { x: number; y: number };
     images?: { id: string; base64: string }[];
@@ -126,11 +129,9 @@ export interface RmhConversionResult {
 /** Animation-only RMH edge/node attributes never enter appearance snapshots (doc §4.3 rule 4). */
 const ANIMATION_ATTRS = ['isDrawing', 'appearDirection', 'disappearDirection', 'mileage', 'autoFillMileage'];
 
-const cleanAppearance = (
-    attrs: Record<string, unknown> | undefined
-): { attrs: Record<string, unknown> } | undefined => {
+const cleanAppearance = (attrs: object | undefined): { attrs: Record<string, unknown> } | undefined => {
     if (!attrs) return undefined;
-    const cleaned = { ...attrs };
+    const cleaned = { ...(attrs as Record<string, unknown>) };
     delete cleaned.visible;
     for (const key of ANIMATION_ATTRS) delete cleaned[key];
     return { attrs: cleaned };
@@ -171,7 +172,12 @@ export const reconstructBase = (finalGraph: TimelineGraph, diffs: RmhTimelineDif
                 const source = edgeDiff.source ?? (edgeDiff.attrs as { source?: string } | undefined)?.source;
                 const target = edgeDiff.target ?? (edgeDiff.attrs as { target?: string } | undefined)?.target;
                 if (!source || !target || !edgeDiff.attrs) return 'FAILED';
-                graph.addDirectedEdge(edgeDiff.id, source, target, structuredClone(edgeDiff.attrs) as EdgeAttributes);
+                graph.addDirectedEdgeWithKey(
+                    edgeDiff.id,
+                    source,
+                    target,
+                    structuredClone(edgeDiff.attrs) as unknown as EdgeAttributes
+                );
             } else {
                 return 'FAILED'; // the previous value was never saved, so updates are irreversible
             }
@@ -181,7 +187,7 @@ export const reconstructBase = (finalGraph: TimelineGraph, diffs: RmhTimelineDif
                 if (graph.hasNode(nodeDiff.id)) graph.dropNode(nodeDiff.id);
             } else if (nodeDiff.action === 'remove') {
                 if (!nodeDiff.attrs) return 'FAILED';
-                graph.addNode(nodeDiff.id, structuredClone(nodeDiff.attrs) as NodeAttributes);
+                graph.addNode(nodeDiff.id, structuredClone(nodeDiff.attrs) as unknown as NodeAttributes);
             } else {
                 return 'FAILED';
             }
@@ -195,7 +201,7 @@ const buildUnionGraph = (base: TimelineGraph, finalGraph: TimelineGraph, diffs: 
     const union = finalGraph.copy();
     for (const nodeId of base.nodes()) {
         if (!union.hasNode(nodeId)) {
-            union.addNode(nodeId, structuredClone(base.getNodeAttributes(nodeId)) as NodeAttributes);
+            union.addNode(nodeId, structuredClone(base.getNodeAttributes(nodeId)) as unknown as NodeAttributes);
         }
     }
     for (const edgeId of base.edges()) {
@@ -204,14 +210,14 @@ const buildUnionGraph = (base: TimelineGraph, finalGraph: TimelineGraph, diffs: 
                 edgeId,
                 base.source(edgeId),
                 base.target(edgeId),
-                structuredClone(base.getEdgeAttributes(edgeId)) as EdgeAttributes
+                structuredClone(base.getEdgeAttributes(edgeId)) as unknown as EdgeAttributes
             );
         }
     }
     for (const diff of diffs) {
         for (const nodeDiff of diff.nodes ?? []) {
             if (nodeDiff.action !== 'remove' && nodeDiff.attrs && !union.hasNode(nodeDiff.id)) {
-                union.addNode(nodeDiff.id, structuredClone(nodeDiff.attrs) as NodeAttributes);
+                union.addNode(nodeDiff.id, structuredClone(nodeDiff.attrs) as unknown as NodeAttributes);
             }
         }
         for (const edgeDiff of diff.edges ?? []) {
@@ -223,7 +229,7 @@ const buildUnionGraph = (base: TimelineGraph, finalGraph: TimelineGraph, diffs: 
                         edgeDiff.id,
                         source,
                         target,
-                        structuredClone(edgeDiff.attrs) as EdgeAttributes
+                        structuredClone(edgeDiff.attrs) as unknown as EdgeAttributes
                     );
                 }
             }
@@ -288,7 +294,7 @@ export const extractEvents = (
         const t = diff.time;
         switch (nd.action) {
             case 'add': {
-                const attrs = (nd.attrs ?? {}) as NodeAttributes;
+                const attrs = (nd.attrs ?? {}) as unknown as NodeAttributes;
                 if (!state.hasNode(nd.id)) state.addNode(nd.id, structuredClone(attrs));
                 const event: ArchiveElementEvent = {
                     at: t,
@@ -312,7 +318,7 @@ export const extractEvents = (
                     report.dropped.push({ reason: 'update-missing-element', ref: nd.id, at: t });
                     break;
                 }
-                const before = state.getNodeAttributes(nd.id) as Record<string, unknown>;
+                const before = state.getNodeAttributes(nd.id) as unknown as Record<string, unknown>;
                 const after = { ...before, ...(nd.attrs ?? {}) };
                 const beforeVisible = before.visible !== false;
                 const afterVisible = after.visible !== false;
@@ -341,7 +347,7 @@ export const extractEvents = (
                         order: orderOf(nd.id),
                     });
                 }
-                state.mergeNodeAttributes(nd.id, after as NodeAttributes);
+                state.mergeNodeAttributes(nd.id, after as unknown as NodeAttributes);
                 break;
             }
         }
@@ -351,7 +357,7 @@ export const extractEvents = (
         const t = diff.time;
         switch (ed.action) {
             case 'add': {
-                const attrs = (ed.attrs ?? {}) as EdgeAttributes;
+                const attrs = (ed.attrs ?? {}) as unknown as EdgeAttributes;
                 const source = ed.source ?? (attrs as unknown as { source?: string }).source;
                 const target = ed.target ?? (attrs as unknown as { target?: string }).target;
                 if (!state.hasEdge(ed.id) && source && target && state.hasNode(source) && state.hasNode(target)) {
@@ -381,7 +387,7 @@ export const extractEvents = (
                     report.dropped.push({ reason: 'update-missing-element', ref: ed.id, at: t });
                     break;
                 }
-                const before = state.getEdgeAttributes(ed.id) as Record<string, unknown>;
+                const before = state.getEdgeAttributes(ed.id) as unknown as Record<string, unknown>;
                 const after = { ...before, ...(ed.attrs ?? {}) };
                 const beforeVisible = before.visible !== false;
                 const afterVisible = after.visible !== false;
@@ -400,8 +406,16 @@ export const extractEvents = (
                         showAnimation: true,
                         order: orderOf(ed.id),
                     });
-                    if (ed.source) state.setEdgeSource(ed.id, ed.source);
-                    if (ed.target) state.setEdgeTarget(ed.id, ed.target);
+                    if (ed.source !== undefined || ed.target !== undefined) {
+                        const source = ed.source ?? state.source(ed.id);
+                        const target = ed.target ?? state.target(ed.id);
+                        if (state.hasNode(source) && state.hasNode(target)) {
+                            state.dropEdge(ed.id);
+                            state.addDirectedEdgeWithKey(ed.id, source, target, {
+                                ...after,
+                            } as unknown as EdgeAttributes);
+                        }
+                    }
                 } else if (beforeVisible && !afterVisible) {
                     events.push({ at: t, type: 'exit', refKind: 'edge', refId: ed.id, order: orderOf(ed.id) });
                 } else if (!beforeVisible && afterVisible) {
@@ -424,7 +438,7 @@ export const extractEvents = (
                         order: orderOf(ed.id),
                     });
                 }
-                state.mergeEdgeAttributes(ed.id, after as EdgeAttributes);
+                state.mergeEdgeAttributes(ed.id, after as unknown as EdgeAttributes);
                 break;
             }
         }
@@ -987,7 +1001,7 @@ export const convertRmhToRmc = async (source: string, options: RmhToRmcOptions =
             rmpVersion: save.version,
             graph: finalGraph.export(),
             mapEnabled: !!save.mapEnabled,
-            mapStyle: normalizeMapStyle(save.mapStyle ?? DEFAULT_MAP_STYLE),
+            mapStyle: structuredClone(save.mapStyle ?? DEFAULT_MAP_STYLE),
             svgViewBoxZoom: typeof save.svgViewBoxZoom === 'number' ? save.svgViewBoxZoom : 100,
             svgViewBoxMin:
                 typeof save.svgViewBoxMin?.x === 'number' && typeof save.svgViewBoxMin?.y === 'number'
@@ -1018,7 +1032,7 @@ export const convertRmhToRmc = async (source: string, options: RmhToRmcOptions =
             ? populateTimelineFromLineInformation(finalGraph.export(), createEmptyTimelineDocument())
             : createEmptyTimelineDocument();
         if (!options.applyLineInformation) {
-            document.fixedResources = [...finalGraph.nodes(), ...finalGraph.edges()];
+            document.fixedResources = [...finalGraph.nodes(), ...finalGraph.edges()] as Id[];
         }
         return buildRevision(document);
     }
