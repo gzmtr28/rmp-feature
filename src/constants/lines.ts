@@ -81,7 +81,6 @@ export enum LineStyleType {
     ShanghaiSuburbanRailway = 'sh-sub-rwy',
     ShmetroVirtualInt = 'shmetro-virtual-int',
     GzmtrVirtualInt = 'gzmtr-virtual-int',
-    GzmtrDifferentNameTransfer = 'gzmtr-different-name-transfer',
     GZMTRLoop = 'gzmtr-loop',
     GzmtrDifferentNameTransfer = 'gzmtr-different-name-transfer',
     ChinaRailway = 'china-railway',
@@ -146,7 +145,6 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.MRTUnderConstruction]?: MRTUnderConstructionAttributes;
     [LineStyleType.MRTSentosaExpress]?: MRTSentosaExpressAttributes;
     [LineStyleType.MRTTapeOut]?: MRTTapeOutAttributes;
-    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.JREastSingleColor]?: JREastSingleColorAttributes;
     [LineStyleType.JREastSingleColorPattern]?: JREastSingleColorPatternAttributes;
     [LineStyleType.LRTSingleColor]?: LRTSingleColorAttributes;
