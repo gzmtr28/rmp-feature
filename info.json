@@ -1,6 +1,1 @@
-{
-    "component": "rmp",
-    "version": "9.9.9",
-    "environment": "PROD",
-    "instance": "gzmtr28.github.io"
-}
+{"component":"rmp","version":"9.9.9","environment":"PROD","instance":"gzmtr28.github.io"}
