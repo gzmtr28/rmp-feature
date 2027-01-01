@@ -130,7 +130,6 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.ShmetroVirtualInt]?: ShmetroVirtualIntAttributes;
     [LineStyleType.ShanghaiSuburbanRailway]?: ShanghaiSuburbanRailwayAttributes;
     [LineStyleType.GzmtrVirtualInt]?: GzmtrVirtualIntAttributes;
-    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.GZMTRLoop]?: GZMTRLoopAttributes;
     [LineStyleType.ChinaRailway]?: ChinaRailwayAttributes;
     [LineStyleType.BjsubwaySingleColor]?: BjsubwaySingleColorAttributes;
@@ -145,6 +144,7 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.MRTUnderConstruction]?: MRTUnderConstructionAttributes;
     [LineStyleType.MRTSentosaExpress]?: MRTSentosaExpressAttributes;
     [LineStyleType.MRTTapeOut]?: MRTTapeOutAttributes;
+    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.JREastSingleColor]?: JREastSingleColorAttributes;
     [LineStyleType.JREastSingleColorPattern]?: JREastSingleColorPatternAttributes;
     [LineStyleType.LRTSingleColor]?: LRTSingleColorAttributes;
