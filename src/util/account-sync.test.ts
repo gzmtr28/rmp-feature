@@ -7,7 +7,12 @@ import accountReducer, {
     setActiveSubscriptions,
     setState,
 } from '../redux/account/account-slice';
-import { type APISubscription, fetchLoginStateAndSubscriptions, onLocalStorageChangeRMT } from './account-sync';
+import {
+    type APISubscription,
+    fetchLoginStateAndSubscriptions,
+    onLocalStorageChangeRMT,
+    TEST_ACCOUNT_TOKEN,
+} from './account-sync';
 
 const runtime = vi.hoisted(() => ({ onMessage: vi.fn() }));
 vi.mock('@railmapgen/rmg-runtime', () => ({ default: runtime, logger: { debug: vi.fn(), warn: vi.fn() } }));
@@ -87,6 +92,24 @@ describe('account subscription verification compatibility', () => {
             expect(onCloudSubscription).not.toHaveBeenCalled();
         }
     );
+
+    it('unlocks Pro subscriptions locally without a network request for the test account', async () => {
+        const fetch = vi.fn<typeof globalThis.fetch>();
+        vi.stubGlobal('fetch', fetch);
+        const store = createAccountStore();
+        const onCloudSubscription = vi.fn(() => {
+            expect(store.getState().account.activeSubscriptions).toEqual({ RMP_CLOUD: true, RMP_EXPORT: true });
+        });
+
+        await fetchLoginStateAndSubscriptions(store.dispatch, TEST_ACCOUNT_TOKEN, { onCloudSubscription });
+
+        expect(fetch).not.toHaveBeenCalled();
+        expect(store.getState().account).toMatchObject({
+            state: 'subscriber',
+            activeSubscriptions: { RMP_CLOUD: true, RMP_EXPORT: true },
+        });
+        expect(onCloudSubscription).toHaveBeenCalledOnce();
+    });
 
     it('expires the login and clears subscriptions when the token is rejected', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([], 401)));

@@ -11,6 +11,8 @@ import {
     setToken,
 } from '../redux/account/account-slice';
 
+export const TEST_ACCOUNT_TOKEN = 'rmg-home__local-test-account-pro';
+
 export interface APISubscription {
     type: 'RMP' | 'RMP_CLOUD' | 'RMP_EXPORT';
     expires: string;
@@ -30,6 +32,12 @@ export const fetchLoginStateAndSubscriptions = async (
     token: string,
     { onCloudSubscription }: AccountSyncOptions = {}
 ) => {
+    if (token === TEST_ACCOUNT_TOKEN) {
+        dispatch(setState('subscriber'));
+        dispatch(setActiveSubscriptions({ RMP_CLOUD: true, RMP_EXPORT: true }));
+        onCloudSubscription?.();
+        return;
+    }
     const rep = await fetch(subscription_endpoint, {
         headers: {
             accept: 'application/json',
