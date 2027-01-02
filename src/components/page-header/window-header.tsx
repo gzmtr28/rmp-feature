@@ -1,9 +1,20 @@
-import { Flex, Heading, HStack, IconButton, Menu, MenuButton, MenuItem, MenuList, Tooltip } from '@chakra-ui/react';
-import { RmgEnvBadge, RmgWindowHeader, useReadyConfig } from '@railmapgen/rmg-components';
+import {
+    Badge,
+    Flex,
+    Heading,
+    HStack,
+    IconButton,
+    Menu,
+    MenuButton,
+    MenuItem,
+    MenuList,
+    Tooltip,
+} from '@chakra-ui/react';
+import { RmgWindowHeader, useReadyConfig } from '@railmapgen/rmg-components';
 import rmgRuntime, { RmgEnv } from '@railmapgen/rmg-runtime';
 import { LANGUAGE_NAMES, LanguageCode } from '@railmapgen/rmg-translate';
 import React from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { MdHelp, MdRedo, MdSettings, MdTimeline, MdTranslate, MdUndo } from 'react-icons/md';
 import { Events, LocalStorageKey } from '../../constants/constants';
 import { useRootDispatch, useRootSelector } from '../../redux';
@@ -64,24 +75,9 @@ export default function WindowHeader({ onTimelineClick }: WindowHeaderProps) {
                     <Heading as="h4" size="md" whiteSpace="nowrap" overflow="hidden" textOverflow="ellipsis">
                         {t('header.about.rmp')}
                     </Heading>
-                    <RmgEnvBadge
-                        environment={environment}
-                        version={appVersion}
-                        popoverHeader={
-                            environment === RmgEnv.PRD ? undefined : (
-                                <Trans i18nKey="header.popoverHeader" environment={environment}>
-                                    You&apos;re on {{ environment }} environment!
-                                </Trans>
-                            )
-                        }
-                        popoverBody={
-                            environment === RmgEnv.PRD ? undefined : (
-                                <Trans i18nKey="header.popoverBody">
-                                    This is a testing environment where we test the latest beta RMP.
-                                </Trans>
-                            )
-                        }
-                    />
+                    <Badge ml={1} colorScheme="green" title={`OLD: ${appVersion}`} cursor="help">
+                        OLD
+                    </Badge>
                 </HStack>
 
                 <HStack overflowX="auto" ml={orientation === 'landscape' ? 'auto' : undefined}>
