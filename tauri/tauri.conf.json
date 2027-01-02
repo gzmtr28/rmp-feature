@@ -1,0 +1,80 @@
+{
+  "build": {
+    "beforeBuildCommand": "",
+    "beforeDevCommand": "",
+    "frontendDist": "ui"
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "category": "DeveloperTool",
+    "copyright": "",
+    "targets": [
+      "appimage",
+      "nsis",
+      "app",
+      "dmg"
+    ],
+    "externalBin": [],
+    "icon": [
+      "icons/icon192.png",
+      "icons/icon512.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": ""
+    },
+    "longDescription": "",
+    "macOS": {
+      "entitlements": null,
+      "exceptionDomain": "",
+      "frameworks": [],
+      "providerShortName": null,
+      "signingIdentity": "-"
+    },
+    "resources": {
+      "fonts/*": "fonts/",
+      "ui/rmp-feature/fonts/*": "fonts/"
+    },
+    "shortDescription": "",
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    }
+  },
+  "productName": "Rail Map Toolkit",
+  "mainBinaryName": "railmapgen",
+  "version": "0.1.0",
+  "identifier": "org.railmapgen",
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVCN0M4OUE3MzA3RjlGNTQKUldSVW4zOHdwNGw4NjJJcEZHMTB2VmlzZzlTZVoydkhGQm5raHZzUU5TUm8zcEhqdjgwblRqZ0wK",
+      "endpoints": [
+        "https://gh.monlor.com/https://github.com/gzmtr28/rmp-feature/releases/latest/download/latest.json",
+        "https://github.com/gzmtr28/rmp-feature/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "fullscreen": false,
+        "height": 720,
+        "resizable": true,
+        "title": "Rail Map Toolkit",
+        "width": 1280,
+        "useHttpsScheme": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  }
+}

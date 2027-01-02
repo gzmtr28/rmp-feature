@@ -1,0 +1,159 @@
+name: Publish Desktop App
+
+on:
+  push:
+    branches:
+      - desktop
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.meta.outputs.date }}
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - id: meta
+        name: Compute monthly desktop version
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timezone, timedelta
+          d = (datetime.now(timezone.utc) + timedelta(hours=12)).date().replace(day=1)
+          print(f"date={d:%Y%m%d}")
+          print(f"tag=tauri-{d:%Y%m%d}")
+          print(f"version={d.year - 2000}.{d.month}.1")
+          PY
+      - name: Build RMT frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Assemble bundled UI
+        run: |
+          rm -rf tauri/ui
+          mkdir -p tauri/ui
+          cp -a dist/. tauri/ui/
+          cat > tauri/ui/info.json <<'JSON'
+          {
+            "component": "railmapgen.github.io",
+            "version": "3.2.61",
+            "environment": "PRD",
+            "instance": "Tauri"
+          }
+          JSON
+          git clone -b gh-pages --depth 1 https://github.com/gzmtr28/rmp-feature.git tauri/ui/rmp-feature
+          git clone -b gh-pages --depth 1 https://github.com/gzmtr28/rmh.git tauri/ui/rmh
+          find tauri/ui -name .git -type d -prune -exec rm -rf {} +
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for app in ('rmp-feature', 'rmh'):
+              p = Path('tauri/ui') / app / 'info.json'
+              info = json.loads(p.read_text())
+              info['instance'] = 'Tauri'
+              info['environment'] = 'PRD'
+              p.write_text(json.dumps(info, indent=2) + '\n')
+          PY
+          test -f tauri/ui/index.html
+          test -f tauri/ui/rmp-feature/index.html
+          test -f tauri/ui/rmh/index.html
+      - name: Archive bundled UI
+        run: tar -C tauri -czf tauri-ui.tar.gz ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tauri-ui
+          path: tauri-ui.tar.gz
+          retention-days: 1
+
+  publish-tauri:
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'macos-latest'
+            target: 'aarch64-apple-darwin'
+          - platform: 'macos-latest'
+            target: 'x86_64-apple-darwin'
+          - platform: 'ubuntu-latest'
+            target: 'x86_64-unknown-linux-gnu'
+          - platform: 'windows-latest'
+            target: 'x86_64-pc-windows-msvc'
+          - platform: 'windows-latest'
+            target: 'aarch64-pc-windows-msvc'
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          target: ${{ matrix.target }}
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: tauri -> target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('tauri/Cargo.lock') }}
+      - name: Install dependencies (Ubuntu)
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/download-artifact@v4
+        with:
+          name: tauri-ui
+      - name: Extract bundled UI
+        shell: bash
+        run: |
+          tar -C tauri -xzf tauri-ui.tar.gz
+          test -f tauri/ui/index.html
+          test -f tauri/ui/rmp-feature/index.html
+          test -f tauri/ui/rmh/index.html
+      - name: Use monthly version in Tauri config
+        working-directory: ./tauri
+        shell: bash
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          python -c "import json,os; p='tauri.conf.json'; c=json.load(open(p)); c['version']=os.environ['APP_VERSION']; json.dump(c,open(p,'w'),indent=2)"
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: ./tauri
+          tauriScript: npx --yes --package @tauri-apps/cli@2.13.1 tauri
+          tagName: ${{ needs.prepare.outputs.tag }}
+          releaseName: Rail Map Toolkit (gzmtr28) ${{ needs.prepare.outputs.date }}
+          releaseBody: |
+            Custom desktop build for gzmtr28, bundling the customized Rail Map Toolkit (gzmtr28) entry, Rail Map Painter / Rail Map Compressor (`/rmp-feature/`) and legacy RMH.
+
+            | Component | Version |
+            |---|---|
+            | railmapgen.github.io (gzmtr28) | `3.2.61` |
+            | rmp-feature | `9.9.9` |
+            | old RMH | `1.1.2` |
+
+            Supported platforms: Windows x64 / ARM64, macOS Apple Silicon / Intel, Linux x64 AppImage.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: false
+          args: --target ${{ matrix.target }}
