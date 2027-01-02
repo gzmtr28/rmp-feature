@@ -50,6 +50,12 @@
     margin-left: 40px;
     flex-shrink: 0;
     transition: none;
+
+    @media (max-width: $mantine-breakpoint-xs) {
+        h1 {
+            font-size: var(--mantine-font-size-lg);
+        }
+    }
 }
 
 .body {
