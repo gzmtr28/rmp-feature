@@ -150,7 +150,7 @@ jobs:
             |---|---|
             | railmapgen.github.io (gzmtr28) | `3.2.61-B1.0.0` |
             | rmp-feature | `9.9.9` |
-            | old RMH | `1.1.2` |
+            | 地铁线路图发展史生成器 (RMH1) | `1.1.2` |
 
             Supported platforms: Windows x64 / ARM64, macOS Apple Silicon / Intel, Linux x64 AppImage.
           releaseDraft: false
