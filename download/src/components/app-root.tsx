@@ -1,9 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import { Button, Text, Title } from '@mantine/core';
 import { RMMantineProvider, RMWindow, RMWindowHeader } from '@railmapgen/mantine-components';
 import { useTranslation } from 'react-i18next';
 import { FaAndroid, FaApple, FaLinux, FaWindows } from 'react-icons/fa';
 import { MdDownload } from 'react-icons/md';
 import classes from './app-root.module.css';
+import { DESKTOP_PREVIEW_ASPECT_RATIO, DESKTOP_PREVIEW_PLACEHOLDER } from './rail-map-toolkit-placeholder';
 
 const desktopPlatforms = [
     {
@@ -31,6 +33,14 @@ const desktopPlatforms = [
 
 export default function AppRoot() {
     const { t } = useTranslation();
+    const [previewLoaded, setPreviewLoaded] = useState(false);
+    const previewRef = useRef<HTMLImageElement>(null);
+
+    useEffect(() => {
+        if (previewRef.current?.complete) {
+            setPreviewLoaded(true);
+        }
+    }, []);
     const now = new Date(Date.now() + 12 * 60 * 60 * 1000);
     const year = now.getUTCFullYear();
     const month = now.getUTCMonth() + 1;
@@ -54,7 +64,27 @@ export default function AppRoot() {
                         </div>
 
                         <div className={classes.preview}>
-                            <img src="/images/rail-map-toolkit.png" alt={t('DownloadPage.screenshot')} />
+                            <div
+                                className={`${classes.previewImage} ${previewLoaded ? classes.previewLoaded : ''}`}
+                                style={{ aspectRatio: DESKTOP_PREVIEW_ASPECT_RATIO }}
+                            >
+                                <div
+                                    aria-hidden="true"
+                                    className={classes.previewPlaceholder}
+                                    style={{ backgroundImage: `url(${DESKTOP_PREVIEW_PLACEHOLDER})` }}
+                                />
+                                <picture>
+                                    <source srcSet="/images/rail-map-toolkit.webp?v=3.2.61-9dcd1ee2" type="image/webp" />
+                                    <img
+                                        ref={previewRef}
+                                        className={classes.previewHighRes}
+                                        src="/images/rail-map-toolkit.png?v=3.2.61-9dcd1ee2"
+                                        alt={t('DownloadPage.screenshot')}
+                                        decoding="async"
+                                        onLoad={() => setPreviewLoaded(true)}
+                                    />
+                                </picture>
+                            </div>
                         </div>
 
                         <div className={classes.downloads}>
