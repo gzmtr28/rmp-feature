@@ -8,7 +8,7 @@
  * then upgrades the save in place to the current RMT-compatible schema and
  * restores the project.
  */
-export const LEGACY_RMH_APP_ID = 'old-rmh';
+export const LEGACY_RMH_APP_ID = 'rmh';
 export const LEGACY_RMH_MIGRATION_FLAG = 'rmt__legacy-rmh-migration-v1';
 export const RMP_SAVE_KEY = 'rmp__param';
 export const RMP_SAVE_BACKUP_KEY = 'rmp__param__backup';

@@ -55,9 +55,12 @@ export const initOpenedTabs = (store: RootStore) => {
             const openedTabs = JSON.parse(openedTabsString);
             if (Array.isArray(openedTabs)) {
                 const allowedAssetTypes = getAllowedAssetTypes(isShowDevtools(store.getState().app.lastShowDevtools));
-                const nextOpenTabs = (openedTabs as WorkspaceTab[]).filter(tab =>
-                    allowedAssetTypes.includes(assetEnablement[tab.app].assetType)
-                );
+                const nextOpenTabs = (openedTabs as WorkspaceTab[])
+                    .map(tab => (tab.app === 'old-rmh' ? { ...tab, app: 'rmh' } : tab))
+                    .filter(tab => {
+                        const detail = assetEnablement[tab.app];
+                        return detail !== undefined && allowedAssetTypes.includes(detail.assetType);
+                    });
                 store.dispatch(setOpenedTabs(nextOpenTabs));
             } else {
                 logger.warn('initOpenedTabs(), Cannot parse invalid opened tabs state from local storage');

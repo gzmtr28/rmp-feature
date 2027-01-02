@@ -91,8 +91,8 @@ export const assetEnablement: Record<string, AssetDetail> = {
         url: 'https://railmapgen.org/rmp-designer/',
         assetType: 'app',
     },
-    'old-rmh': {
-        name: '旧版RMH',
+    rmh: {
+        name: '地铁线路图发展史生成器(RMH1)',
         url: '/rmh/',
         assetType: 'app',
         supportSafeAreaInset: true,
