@@ -5,9 +5,11 @@ export interface ActiveSubscriptions {
     RMP_EXPORT: boolean;
 }
 
+// Free build: all client-side PRO capabilities (pro line styles/paths, master nodes,
+// parallel lines, high-resolution export options, etc.) are unlocked by default.
 export const defaultActiveSubscriptions: ActiveSubscriptions = {
-    RMP_CLOUD: false,
-    RMP_EXPORT: false,
+    RMP_CLOUD: true,
+    RMP_EXPORT: true,
 };
 
 /**
@@ -41,8 +43,11 @@ const accountSlice = createSlice({
         setState: (state, action: PayloadAction<AccountState['state']>) => {
             state.state = action.payload;
         },
-        setActiveSubscriptions: (state, action: PayloadAction<ActiveSubscriptions>) => {
-            state.activeSubscriptions = action.payload;
+        // Free build ignores the payload (server-reported subscription state) and keeps
+        // every client-side PRO capability unlocked.
+        setActiveSubscriptions: (state, _action: PayloadAction<ActiveSubscriptions>) => {
+            state.activeSubscriptions.RMP_CLOUD = true;
+            state.activeSubscriptions.RMP_EXPORT = true;
         },
         setToken: (state, action: PayloadAction<string | undefined>) => {
             state.token = action.payload;

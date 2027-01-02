@@ -48,6 +48,7 @@ const SvgLayer = React.memo(
                 { pre: [] as React.JSX.Element[], main: [] as React.JSX.Element[], post: [] as React.JSX.Element[] },
             ])
         );
+        const postAboveAllElements: React.JSX.Element[] = [];
         for (const element of elements) {
             const isSelected = selected.has(element.id);
 
@@ -102,7 +103,7 @@ const SvgLayer = React.memo(
 
                 const PostStyleComponent = lineStyles[style]?.postComponent as StyleComponent | undefined;
                 if (PostStyleComponent) {
-                    layers[element.line!.attr.zIndex].post.push(
+                    const postElement = (
                         <g
                             key={`${id}.post`}
                             id={`${id}.post`}
@@ -119,6 +120,11 @@ const SvgLayer = React.memo(
                             />
                         </g>
                     );
+                    if (lineStyles[style]?.postAboveAll) {
+                        postAboveAllElements.push(postElement);
+                    } else {
+                        layers[element.line!.attr.zIndex].post.push(postElement);
+                    }
                 }
             } else if (element.type === 'station') {
                 const id = element.id as StnId;
@@ -266,7 +272,7 @@ const SvgLayer = React.memo(
             .map(zIndex => [...layers[zIndex].pre, ...layers[zIndex].main, ...layers[zIndex].post])
             .flat();
 
-        return jsxElements;
+        return [...jsxElements, ...postAboveAllElements];
     },
     (prevProps, nextProps) =>
         prevProps.elements === nextProps.elements &&

@@ -220,7 +220,6 @@ export const reconcileLineDefinitions = (graph: Graph): Graph => {
         if (touching.length === 1) touching[0].edgeIds = [...touching[0].edgeIds, ...ids].sort();
         else definitions.push(emptyLineDefinition(ids));
     }
-
     for (const line of definitions) {
         const candidates = getLineTopology(graph, line).startCandidates;
         if (!candidates.includes(line.exportStartStationId)) line.exportStartStationId = candidates[0] ?? '';

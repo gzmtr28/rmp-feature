@@ -9,6 +9,7 @@ import chongqingRTLoop from './styles/chongqingrt-loop';
 import dualColor from './styles/dual-color';
 import generic from './styles/generic';
 import guangdongIntercityRailway from './styles/guangdong-intercity-railway';
+import gzmtrDifferentNameTransfer from './styles/gzmtr-different-name-transfer';
 import gzmtrLoop from './styles/gzmtr-loop';
 import gzmtrVirtualInt from './styles/gzmtr-virtual-int';
 import jrEastSingleColorPattern from './styles/jr-east-single-color-pattern';
@@ -33,6 +34,11 @@ import shanghaiSuburbanRailway from './styles/shanghai-suburban-railway';
 import shinkansen from './styles/shinkansen';
 import shmetroVirtualInt from './styles/shmetro-virtual-int';
 import singleColor from './styles/single-color';
+import taipeiLightRail from './styles/taipei-light-rail';
+import taipeiMaokongGondola from './styles/taipei-maokong-gondola';
+import taipeiMetroOutOfStation from './styles/taipei-metro-out-of-station';
+import taipeiTaiwanRailway from './styles/taipei-taiwan-railway';
+import taipeiMaokongGondolaTransfer from './styles/taipei-maokong-gondola-transfer';
 import unknownLineStyle from './styles/unknown';
 
 /**
@@ -46,6 +52,7 @@ export const lineStyles = {
     [LineStyleType.ShanghaiSuburbanRailway]: shanghaiSuburbanRailway,
     [LineStyleType.GzmtrVirtualInt]: gzmtrVirtualInt,
     [LineStyleType.GZMTRLoop]: gzmtrLoop,
+    [LineStyleType.GzmtrDifferentNameTransfer]: gzmtrDifferentNameTransfer,
     [LineStyleType.ChinaRailway]: chinaRailway,
     [LineStyleType.BjsubwaySingleColor]: bjsubwaySingleColor,
     [LineStyleType.BjsubwayTram]: bjsubwayTram,
@@ -74,4 +81,9 @@ export const lineStyles = {
     [LineStyleType.ChongqingRTLineBadge]: chongqingRTLineBadge,
     [LineStyleType.ChengduRTOutsideFareGates]: chengduRTOutsideFareGates,
     [LineStyleType.Shinkansen]: shinkansen,
+    [LineStyleType.TaipeiLightRail]: taipeiLightRail,
+    [LineStyleType.TaipeiMaokongGondola]: taipeiMaokongGondola,
+    [LineStyleType.TaipeiMetroOutOfStation]: taipeiMetroOutOfStation,
+    [LineStyleType.TaipeiTaiwanRailway]: taipeiTaiwanRailway,
+    [LineStyleType.TaipeiMaokongGondolaTransfer]: taipeiMaokongGondolaTransfer,
 };

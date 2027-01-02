@@ -143,6 +143,21 @@ export const initStore = async (store: RootStore) => {
     // Upgrade param and inject to ParamState.
     const param = await upgrade(paramState);
 
+    // Persist the upgraded save immediately so data from the legacy RMH deployment
+    // is already compatible with RMT/RMP even before the user edits anything.
+    if (paramState) {
+        try {
+            const original = JSON.parse(paramState);
+            const upgraded = JSON.parse(param);
+            if (JSON.stringify(original) !== JSON.stringify(upgraded)) {
+                localStorage.setItem(LocalStorageKey.PARAM, param);
+                onRMPSaveUpdate();
+            }
+        } catch (error) {
+            logger.warn('Failed to persist upgraded param.', error);
+        }
+    }
+
     const { version, graph, timeline: timelineSave, ...save } = JSON.parse(param) as RMPSave;
     // graphology 的 import 按【引用】存储属性对象。下方同一份 graph 会进入 Redux，
     // 被 Immer 的 autoFreeze 深度冻结，从而连带冻结 window.graph 的属性，导致

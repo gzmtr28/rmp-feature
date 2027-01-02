@@ -75,7 +75,7 @@ export interface RMPSave {
     };
 }
 
-export const CURRENT_VERSION = 80;
+export const CURRENT_VERSION = 87;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1145,4 +1145,71 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         const save = JSON.parse(param) as RMPSave;
         return JSON.stringify({ ...save, version: 80, graph: reconcileLineDefinitions(save.graph) });
     },
+    80: param => {
+        // Add Taipei resources, preserve existing metro dimensions, and migrate tram badges to light rail.
+        const save = JSON.parse(param) as RMPSave;
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.import(save.graph);
+        graph.forEachNode((node, attrs) => {
+            if (attrs.type !== MiscNodeType.TaiPeiMetroLineBadege) return;
+            const badge = attrs[MiscNodeType.TaiPeiMetroLineBadege] as any;
+            if (!badge) return;
+
+            const { tram, size = 16, ...metroAttrs } = badge;
+            if (tram) {
+                graph.mergeNodeAttributes(node, {
+                    type: MiscNodeType.TaipeiLightRailLineBadge,
+                    [MiscNodeType.TaipeiLightRailLineBadge]: { code: badge.code, color: badge.color },
+                });
+                graph.removeNodeAttribute(node, MiscNodeType.TaiPeiMetroLineBadege);
+            } else {
+                graph.setNodeAttribute(node, MiscNodeType.TaiPeiMetroLineBadege, { ...metroAttrs, size });
+            }
+        });
+        return JSON.stringify({ ...save, version: 81, graph: graph.export() });
+    },
+    81: param =>
+        // Add Taiwan Railway (Taipei) station and Taipei style improvements.
+        JSON.stringify({ ...JSON.parse(param), version: 82 }),
+    82: param =>
+        // Support Guangzhou different-name transfer edges.
+        JSON.stringify({ ...JSON.parse(param), version: 83 }),
+    83: param => {
+        // Guangdong intercity railway stations now offer a blue/gray colour choice.
+        const save = JSON.parse(param) as RMPSave;
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.import(save.graph);
+        graph.forEachNode((node, attrs) => {
+            if (attrs.type !== StationType.GuangdongIntercityRailway) return;
+            const station = attrs[StationType.GuangdongIntercityRailway] as any;
+            if (!station || station.color) return;
+            graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
+        });
+        return JSON.stringify({ ...save, version: 84, graph: graph.export() });
+    },
+    84: param => {
+        // Add trunk and motorway road styles introduced later in RMP.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
+        });
+    },
+    85: param =>
+        // Support decimal and 0-359 stored angles on ray-guided paths.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
+    86: param =>
+        // Add Shenzhen Metro and Tram stations/line styles and related resources.
+        JSON.stringify({ ...JSON.parse(param), version: 87 }),
 };

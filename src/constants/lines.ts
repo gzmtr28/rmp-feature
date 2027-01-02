@@ -44,6 +44,11 @@ import type { ChongqingRTLoopAttributes } from '../components/svgs/lines/styles/
 import type { ChongqingRTLineBadgeAttributes } from '../components/svgs/lines/styles/chongqingrt-line-badge';
 import type { ChengduRTOutsideFareGatesAttributes } from '../components/svgs/lines/styles/chengdurt-outside-fare-gates';
 import type { ShinkansenAttributes } from '../components/svgs/lines/styles/shinkansen';
+import type { TaipeiLightRailAttributes } from '../components/svgs/lines/styles/taipei-light-rail';
+import type { TaipeiMaokongGondolaAttributes } from '../components/svgs/lines/styles/taipei-maokong-gondola';
+import type { TaipeiMetroOutOfStationAttributes } from '../components/svgs/lines/styles/taipei-metro-out-of-station';
+import type { TaipeiTaiwanRailwayAttributes } from '../components/svgs/lines/styles/taipei-taiwan-railway';
+import type { TaipeiMaokongGondolaTransferAttributes } from '../components/svgs/lines/styles/taipei-maokong-gondola-transfer';
 import type { Path, PathPoint } from './path';
 
 export enum LinePathType {
@@ -74,6 +79,7 @@ export enum LineStyleType {
     ShmetroVirtualInt = 'shmetro-virtual-int',
     GzmtrVirtualInt = 'gzmtr-virtual-int',
     GZMTRLoop = 'gzmtr-loop',
+    GzmtrDifferentNameTransfer = 'gzmtr-different-name-transfer',
     ChinaRailway = 'china-railway',
     BjsubwaySingleColor = 'bjsubway-single-color',
     BjsubwayTram = 'bjsubway-tram',
@@ -102,6 +108,11 @@ export enum LineStyleType {
     ChongqingRTLineBadge = 'chongqingrt-line-badge',
     ChengduRTOutsideFareGates = 'chengdurt-outside-fare-gates',
     Shinkansen = 'shinkansen',
+    TaipeiLightRail = 'taipei-light-rail',
+    TaipeiMaokongGondola = 'taipei-maokong-gondola',
+    TaipeiMetroOutOfStation = 'taipei-metro-out-of-station',
+    TaipeiTaiwanRailway = 'taipei-taiwan-railway',
+    TaipeiMaokongGondolaTransfer = 'taipei-maokong-gondola-transfer',
 }
 
 export const isVisibleLineStyle = (style: LineStyleType): boolean => style !== LineStyleType.Unknown;
@@ -114,6 +125,7 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.ShanghaiSuburbanRailway]?: ShanghaiSuburbanRailwayAttributes;
     [LineStyleType.GzmtrVirtualInt]?: GzmtrVirtualIntAttributes;
     [LineStyleType.GZMTRLoop]?: GZMTRLoopAttributes;
+    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.ChinaRailway]?: ChinaRailwayAttributes;
     [LineStyleType.BjsubwaySingleColor]?: BjsubwaySingleColorAttributes;
     [LineStyleType.BjsubwayTram]?: BjsubwayTramAttributes;
@@ -142,6 +154,11 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.ChongqingRTLineBadge]?: ChongqingRTLineBadgeAttributes;
     [LineStyleType.ChengduRTOutsideFareGates]?: ChengduRTOutsideFareGatesAttributes;
     [LineStyleType.Shinkansen]?: ShinkansenAttributes;
+    [LineStyleType.TaipeiLightRail]?: TaipeiLightRailAttributes;
+    [LineStyleType.TaipeiMaokongGondola]?: TaipeiMaokongGondolaAttributes;
+    [LineStyleType.TaipeiMetroOutOfStation]?: TaipeiMetroOutOfStationAttributes;
+    [LineStyleType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayAttributes;
+    [LineStyleType.TaipeiMaokongGondolaTransfer]?: TaipeiMaokongGondolaTransferAttributes;
 }
 
 export const LINE_WIDTH = 5;
@@ -378,6 +395,10 @@ export interface LineStyle<T extends LineStyleAttributes> extends LineBase<T> {
      * Note it will be under other elements that have a bigger zIndex.
      */
     postComponent?: React.FC<LineStyleComponentProps<T>>;
+    /**
+     * Paint postComponent above all elements regardless of z-index.
+     */
+    postAboveAll?: boolean;
     /**
      * A React component that allows user to change the attributes.
      * Will be displayed in the details panel.
