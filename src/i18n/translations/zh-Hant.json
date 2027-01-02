@@ -1554,7 +1554,8 @@
             "github": "項目儲存庫",
             "githubContent": "遇到問題？在這裏搜尋或提出議題！",
             "zulip": "Zulip 社群",
-            "zulipContent": "加入我們的 Zulip 社群！"
+            "zulipContent": "加入我們的 Zulip 社群！",
+            "gzmtr28": "進行部分改良"
         }
     },
     "contextMenu": {

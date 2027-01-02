@@ -94,6 +94,27 @@ const AboutModal = (props: { isOpen: boolean; onClose: () => void }) => {
                     </VStack>
 
                     <Heading as="h6" size="xs" my={2}>
+                        {t('header.about.contributors')}
+                    </Heading>
+
+                    <VStack>
+                        <Tag
+                            size="lg"
+                            w="85%"
+                            onClick={() => window.open('https://github.com/gzmtr28', '_blank')}
+                            cursor="pointer"
+                        >
+                            <Avatar src="https://github.com/gzmtr28.png" size="lg" my={2} ml={-1} mr={2} />
+                            <TagLabel display="block" width="100%">
+                                <Text fontSize="lg" fontWeight="bold" mb={1}>
+                                    gzmtr28
+                                </Text>
+                                <Text fontSize="sm">{t('header.about.gzmtr28')}</Text>
+                            </TagLabel>
+                        </Tag>
+                    </VStack>
+
+                    <Heading as="h6" size="xs" my={2}>
                         {t('header.about.styleContributors')}
                     </Heading>
 
@@ -156,7 +177,7 @@ const AboutModal = (props: { isOpen: boolean; onClose: () => void }) => {
                         <Tag
                             size="lg"
                             w="85%"
-                            onClick={() => window.open('https://github.com/railmapgen/rmp/issues', '_blank')}
+                            onClick={() => window.open('https://github.com/gzmtr28/rmp', '_blank')}
                             cursor="pointer"
                         >
                             <Avatar src="images/github-mark.svg" size="lg" my={2} ml={-1} mr={2} />

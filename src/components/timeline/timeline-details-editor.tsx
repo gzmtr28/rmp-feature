@@ -50,9 +50,11 @@ const BridgePalette = () => {
 /**
  * Inline appearance editor: runs the painter's unmodified DetailsPanel against a
  * disposable graph copy so a keyframe can be styled with the normal style selectors.
- * It is mounted inside the left pane (not as a page-wide overlay) and is opened by
- * clicking the element in the right preview. Only attribute edits on the selected
- * element are forwarded to the keyframe.
+ * On wide editor panes it fills the pane as one connected panel with details on the
+ * left and keyframe actions docked on the right; medium panes keep the original
+ * 300px side panel with footer actions; very narrow panes use an opaque full-screen
+ * panel below the app header. Only attribute edits on the selected element are
+ * forwarded to the keyframe.
  */
 export default function TimelineDetailsEditor({
     graph,
@@ -158,7 +160,7 @@ export default function TimelineDetailsEditor({
 
     return (
         <Provider store={store}>
-            <DetailsPanel side="left" />
+            <DetailsPanel side="left" hideDuplicate hideRemove actionsAtRight />
             <BridgePalette />
         </Provider>
     );

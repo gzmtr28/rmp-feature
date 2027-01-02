@@ -1449,7 +1449,8 @@
             "github": "Dépôt du projet",
             "githubContent": "Un problème ? Recherchez ou ouvrez un ticket GitHub ici !",
             "zulip": "Communauté Zulip",
-            "zulipContent": "Rejoignez notre communauté sur Zulip !"
+            "zulipContent": "Rejoignez notre communauté sur Zulip !",
+            "gzmtr28": "Quelques améliorations apportées"
         }
     },
     "contextMenu": {

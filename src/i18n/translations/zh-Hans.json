@@ -1554,7 +1554,8 @@
             "github": "项目仓库",
             "githubContent": "遇到问题？在这里搜索或提交问题！",
             "zulip": "Zulip 社区",
-            "zulipContent": "加入我们的 Zulip 社区！"
+            "zulipContent": "加入我们的 Zulip 社区！",
+            "gzmtr28": "进行部分改良"
         }
     },
     "contextMenu": {

@@ -1554,7 +1554,8 @@
             "github": "Project repository",
             "githubContent": "Face any problems? Search or raise an issue here!",
             "zulip": "Zulip community",
-            "zulipContent": "Join our community on Zulip!"
+            "zulipContent": "Join our community on Zulip!",
+            "gzmtr28": "Made some improvements"
         }
     },
     "contextMenu": {
