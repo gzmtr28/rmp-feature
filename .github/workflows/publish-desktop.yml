@@ -48,7 +48,7 @@ jobs:
           cat > tauri/ui/info.json <<'JSON'
           {
             "component": "railmapgen.github.io",
-            "version": "3.2.61",
+            "version": "3.2.61-B1.0.0",
             "environment": "PRD",
             "instance": "Tauri"
           }
@@ -148,7 +148,7 @@ jobs:
 
             | Component | Version |
             |---|---|
-            | railmapgen.github.io (gzmtr28) | `3.2.61` |
+            | railmapgen.github.io (gzmtr28) | `3.2.61-B1.0.0` |
             | rmp-feature | `9.9.9` |
             | old RMH | `1.1.2` |
 
