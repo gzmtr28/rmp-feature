@@ -101,7 +101,7 @@ export default function NavMenu() {
                         {t('Rail Map Toolkit')}
                         <span style={{ fontSize: '0.8em', fontWeight: 400 }}>(gzmtr28)</span>
                     </Title>
-                    <RMEnvBadge env={rmgRuntime.getEnv()} ver={rmgRuntime.getAppVersion()} />
+                    <RMEnvBadge env={rmgRuntime.getEnv()} ver={rmgRuntime.getAppVersion()} size="xs" />
                 </RMWindowHeader>
 
                 <Divider />

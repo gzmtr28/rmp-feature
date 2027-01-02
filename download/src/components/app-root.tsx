@@ -74,11 +74,11 @@ export default function AppRoot() {
                                     style={{ backgroundImage: `url(${DESKTOP_PREVIEW_PLACEHOLDER})` }}
                                 />
                                 <picture>
-                                    <source srcSet="/images/rail-map-toolkit.webp?v=3.2.61-B1.0.0-ae3fb5ef" type="image/webp" />
+                                    <source srcSet="/images/rail-map-toolkit.webp?v=3.2.61-B1.0.0-9efc0e26" type="image/webp" />
                                     <img
                                         ref={previewRef}
                                         className={classes.previewHighRes}
-                                        src="/images/rail-map-toolkit.png?v=3.2.61-B1.0.0-ae3fb5ef"
+                                        src="/images/rail-map-toolkit.png?v=3.2.61-B1.0.0-9efc0e26"
                                         alt={t('DownloadPage.screenshot')}
                                         decoding="async"
                                         onLoad={() => setPreviewLoaded(true)}
